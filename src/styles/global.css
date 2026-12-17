@@ -79,7 +79,7 @@ img, video { max-width: 100%; display: block; }
 /* ---------- Layout ---------- */
 .app {
   min-height: 100dvh;
-  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom));
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 24px);
 }
 
 .topbar {
@@ -132,19 +132,31 @@ img, video { max-width: 100%; display: block; }
 }
 .page-header__actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
+/* Tab bar flutuante estilo iOS (vidro com blur) */
 .bottom-nav {
   position: fixed;
+  width: min(360px, calc(100% - 24px));
+  margin: auto;
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: calc(10px + var(--safe-bottom));
   z-index: 30;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  height: calc(var(--bottom-nav-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 20px rgba(173, 0, 172, 0.08);
+  gap: 2px;
+  height: var(--bottom-nav-h);
+  padding: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.071);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(50px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0px 0px 10px #a7a7a7;
+}
+
+/* Fallback para navegadores sem backdrop-filter */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bottom-nav { background: rgba(255, 255, 255, 0.95); }
 }
 
 .bottom-nav__item {
@@ -152,21 +164,22 @@ img, video { max-width: 100%; display: block; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
+  gap: 2px;
+  border-radius: 999px;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 500;
   position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.15s ease;
+ 
 }
-.bottom-nav__item.active { color: var(--accent); }
-.bottom-nav__item.active::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  width: 32px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: var(--accent);
+.bottom-nav__item:active { transform: scale(0.94); }
+.bottom-nav__item.active {
+  color: var(--surface);
+  background: rgb(173, 0, 173);
+  border-radius: 15px;
+  transform: translateY(-20px);
+  height: 66px;
 }
 
 /* Desktop: navegação no topo */
@@ -827,7 +840,7 @@ input[type='file'] {
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 10px);
+  bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + 22px);
   z-index: 40;
   max-width: 480px;
   margin: 0 auto;
